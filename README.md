@@ -77,11 +77,9 @@ ai-sentinel/
 ├── docs/
 │   └── images/
 │       └── email-alert-demo.jpg         # ภาพตัวอย่างการแจ้งเตือนทางอีเมล
-├── venv/                                # Python Virtual Environment (ไม่อยู่ใน Git)
-├── .env                                 # ไฟล์ตั้งค่า API Key และ Webhook URL (ไม่อยู่ใน Git)
+├── .env.example                         # ตัวอย่างไฟล์ตั้งค่าสภาพแวดล้อม (คัดลอกเป็น .env)
 ├── .gitignore                           # รายการไฟล์ที่ยกเว้นจาก Version Control
 ├── requirements.txt                     # รายการไลบรารี Python ที่จำเป็น
-├── dummy_auth.log                       # ไฟล์ Log จำลองสำหรับเฝ้าระวังและทดสอบ
 ├── sentinel.py                          # สคริปต์หลักของระบบ AI Sentinel
 ├── simulate_attack.py                   # สคริปต์จำลองเหตุการณ์ปกติและการโจมตีประเภทต่างๆ
 ├── n8n_workflow_ai_sentinel.json        # ไฟล์ต้นแบบ n8n Workflow สำหรับ Import
@@ -103,7 +101,7 @@ ai-sentinel/
 เปิด PowerShell ในโฟลเดอร์โปรเจกต์ แล้วดำเนินการตามลำดับ:
 
 ```powershell
-# 1. สร้าง Virtual Environment (หากยังไม่มี)
+# 1. สร้าง Virtual Environment
 python -m venv venv
 
 # 2. เปิดใช้งาน Virtual Environment
@@ -119,7 +117,11 @@ pip install -r requirements.txt
 > ```
 
 ### ขั้นตอนที่ 2: กำหนดค่าไฟล์สภาพแวดล้อม (`.env`)
-แก้ไขไฟล์ `.env` ในโฟลเดอร์หลักของโปรเจกต์ โดยระบุ API Key และ URL ปลายทาง:
+คัดลอกไฟล์ `.env.example` เป็น `.env` แล้วระบุ API Key ของคุณ:
+
+```powershell
+Copy-Item .env.example .env
+```
 
 ```env
 GOOGLE_API_KEY=your_google_api_key_here
@@ -205,8 +207,6 @@ python simulate_attack.py
 
 ## 8. ข้อพิจารณาด้านความปลอดภัยและการต่อยอด (Security & Production Notes)
 
-- **การรักษาความลับของคีย์**: ห้ามอัปโหลดไฟล์ `.env` ขึ้น Git Repository สาธารณะโดยเด็ดขาด (ระบบได้กำหนด `.env` ไว้ใน `.gitignore` แล้ว)
+- **การรักษาความลับของคีย์**: ห้ามอัปโหลดไฟล์ `.env` ขึ้น Git Repository สาธารณะโดยเด็ดขาด (ระบบได้กำหนด `.env` ไว้ใน `.gitignore` แล้ว และใช้ `.env.example` เป็นไฟล์ตัวอย่างแทน)
 - **การป้องกัน False Positive ในการบล็อกอัตโนมัติ**: หากต่อยอดให้ n8n รันคำสั่ง Firewall (`ufw` / `iptables` / Cloudflare WAF) เพื่อบล็อก IP อัตโนมัติ ควรเพิ่มขั้นตอนตรวจสอบ Whitelist สำหรับ IP ภายในองค์กรและ IP ของผู้ดูแลระบบก่อนเสมอ
 - **การใช้งานแบบ Offline / Private LLM**: สำหรับองค์กรที่ไม่ต้องการส่งข้อมูล Log ออกนอกเครือข่าย สามารถปรับเปลี่ยนโมเดลใน `sentinel.py` ไปใช้ Local LLM ผ่าน **Ollama** (ผ่าน `langchain-ollama`) แทน Google Gemini API ได้ทันที
-#   A I - S e n t i n e l  
- 

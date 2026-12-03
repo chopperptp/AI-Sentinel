@@ -1,0 +1,202 @@
+{
+  "name": "AI Sentinel - Security Alert Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "security-alert",
+        "options": {}
+      },
+      "id": "b1a2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook (AI Sentinel)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "ai-sentinel-security-alert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-title",
+              "name": "alert_title",
+              "value": "=🚨 AI Sentinel Alert [{{ $json.body.threat_level }}]",
+              "type": "string"
+            },
+            {
+              "id": "field-ip",
+              "name": "attacker_ip",
+              "value": "={{ $json.body.ip }}",
+              "type": "string"
+            },
+            {
+              "id": "field-level",
+              "name": "threat_level",
+              "value": "={{ $json.body.threat_level }}",
+              "type": "string"
+            },
+            {
+              "id": "field-message",
+              "name": "alert_message",
+              "value": "=🚨 ตรวจพบภัยคุกคามทางไซเบอร์!\n• ระดับความรุนแรง: {{ $json.body.threat_level }}\n• IP ผู้โจมตี: {{ $json.body.ip }}\n• สาเหตุ: {{ $json.body.reason }}\n• คำแนะนำการบล็อก: {{ $json.body.recommended_action }}\n• Log ต้นฉบับ: {{ $json.body.raw_log }}",
+              "type": "string"
+            },
+            {
+              "id": "field-action",
+              "name": "recommended_action",
+              "value": "={{ $json.body.recommended_action }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1a2c3d4-0002-4000-8000-000000000002",
+      "name": "Format Alert Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-high-threat",
+              "leftValue": "={{ $json.threat_level }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1a2c3d4-0003-4000-8000-000000000003",
+      "name": "Is High Threat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-status-high",
+              "name": "action_status",
+              "value": "HIGH_PRIORITY_ALERT_READY",
+              "type": "string"
+            },
+            {
+              "id": "field-note-high",
+              "name": "next_step",
+              "value": "ต่อ Node Telegram / Discord / Email / SSH Execute Command เพื่อแจ้งเตือนด่วนหรือบล็อก IP อัตโนมัติที่นี่",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b1a2c3d4-0004-4000-8000-000000000004",
+      "name": "High Threat Action (Connect Telegram/Discord/Firewall)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-status-normal",
+              "name": "action_status",
+              "value": "LOGGED_FOR_REVIEW",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b1a2c3d4-0005-4000-8000-000000000005",
+      "name": "Medium/Low Threat Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook (AI Sentinel)": {
+      "main": [
+        [
+          {
+            "node": "Format Alert Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Alert Message": {
+      "main": [
+        [
+          {
+            "node": "Is High Threat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is High Threat?": {
+      "main": [
+        [
+          {
+            "node": "High Threat Action (Connect Telegram/Discord/Firewall)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Medium/Low Threat Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
